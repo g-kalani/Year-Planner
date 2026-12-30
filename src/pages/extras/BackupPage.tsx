@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { LogoutButton } from '../../book/LogoutButton'
 import { PageHeader } from '../../components/PageHeader'
 import { useAuth } from '../../data/auth'
@@ -10,6 +11,18 @@ import { calendarDay, longDate, today } from '../../lib/dates'
 import { JOURNAL_YEAR } from '../../config/journal'
 import { supabase } from '../../lib/supabase'
 import { ChangePassword } from './ChangePassword'
+import { AutomaticBackup, OfflineCopy } from './OnThisDevice'
+
+function OnPaper() {
+  const navigate = useNavigate()
+  return (
+    <section className="mb-6">
+      <h2 className="heading mb-1">On paper</h2>
+      <p>Everything you have written, laid out to print or to save as a PDF.</p>
+      <button className="btn-quiet" onClick={() => navigate('/print')}>Print a month or the year</button>
+    </section>
+  )
+}
 
 export function BackupPage() {
   const { session } = useAuth()
@@ -56,6 +69,7 @@ export function BackupPage() {
         <PageHeader title="Backup and account" />
         <p className="mb-3">This is the demo. Everything in it is invented, and nothing you change is saved: it starts afresh when you reload or leave.</p>
         <p className="mb-6">In a real journal, this page makes a backup of every entry and photograph, restores one, and changes your password.</p>
+        <OnPaper />
         <LogoutButton />
       </>
     )
@@ -63,16 +77,17 @@ export function BackupPage() {
   return (
     <>
       <PageHeader title="Backup and account" />
-      <section className="mb-7">
+      <section className="mb-6">
         <h2 className="heading mb-1">Keep a copy</h2>
-        <p>Export the journal now and then, for instance during Sunday Reset. This file is your backup.</p>
+        <p>The exported file is your backup.</p>
         <p className="mb-3 text-ink-soft">{settings?.last_backup_at ? `Last full copy: ${longDate(calendarDay(new Date(settings.last_backup_at)))}.` : 'No full copy has been made yet.'}</p>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <button className="btn" disabled={!!working} onClick={() => void save(true)}>Export with photographs</button>
           <button className="btn-quiet" disabled={!!working} onClick={() => void save(false)}>Export entries only (JSON)</button>
         </div>
+        <div className="mt-3"><AutomaticBackup user={session!.user} /></div>
       </section>
-      <section className="mb-7">
+      <section className="mb-6">
         <h2 className="heading mb-1">Restore a copy</h2>
         <p className="mb-2">Entries in the file replace the same entries here. Anything else you have written stays.</p>
         <input ref={input} type="file" accept=".json,.zip,application/json,application/zip" className="sr-only" tabIndex={-1} aria-label="Backup file" onChange={(e) => pick(e.target.files?.[0])} />
@@ -84,8 +99,10 @@ export function BackupPage() {
           </div>
         )}
       </section>
-      <p role="status" className="mb-6 min-h-6">{working ? `${working}…` : result?.ok ? result.text : ''}</p>
+      {(working || (result?.ok && result.text)) && <p role="status" className="mb-6">{working ? `${working}…` : result?.text}</p>}
       {result && !result.ok && <p role="alert" className="mb-6 text-alert">{result.text}</p>}
+      <OnPaper />
+      <section className="mb-6"><OfflineCopy user={session!.user} /></section>
       <section className="mt-auto border-t border-rule pt-4">
         <h2 className="heading mb-1">Account</h2>
         <p className="break-words text-ink-soft">Signed in as {session?.user.email}</p>

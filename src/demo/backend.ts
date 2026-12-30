@@ -1,6 +1,6 @@
 /** Stands in for the database while the demo is open. Everything stays in this tab's memory. */
 import { KEYS, type TableName } from '../data/schema'
-import { BackendError, type Backend, type Condition, type Key, type Row } from '../data/store'
+import { BackendError, matches, type Backend, type Key, type Row } from '../data/store'
 import { sampleTables } from './sample'
 
 let tables: Record<TableName, Row[]> = sampleTables()
@@ -16,16 +16,11 @@ const LINKS: Partial<Record<TableName, { table: TableName; column: string; casca
   reset_items: { table: 'reset_checks', column: 'item_id', cascade: true },
 }
 
-const fits = (row: Row, [column, op, value]: Condition) => {
-  const v = row[column] as string | number | boolean | null | undefined
-  if (v === null || v === undefined) return false
-  return op === 'eq' ? v === value : op === 'gte' ? v >= value : v <= value
-}
 const has = (row: Row, key: Key) => Object.entries(key).every(([column, value]) => row[column] === value)
 
 export const demoBackend: Backend = {
   async read(table, where) {
-    return tables[table].filter((row) => where.every((c) => fits(row, c))).map((row) => ({ ...row }))
+    return tables[table].filter((row) => matches(row, where)).map((row) => ({ ...row }))
   },
   async write(table, key, patch, full) {
     const old = tables[table].find((row) => has(row, key))

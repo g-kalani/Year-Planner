@@ -1,6 +1,9 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { pagePath } from '../book/paths'
+import { useBackupAsks } from '../book/useWeeklyBackup'
 import { JOURNAL_YEAR } from '../config/journal'
+import { weeklyBackup } from '../data/autoBackup'
 import { useRows } from '../data/hooks'
 import { addDays, calendarDay, longDate, today, toISO, type ISODate } from '../lib/dates'
 
@@ -15,6 +18,17 @@ export function backupDue(last: string | null | undefined, now: ISODate): boolea
 export function BackupReminder({ className = '' }: { className?: string }) {
   const navigate = useNavigate()
   const { rows: [settings], status } = useRows('settings')
+  const [asks, setAsks] = useBackupAsks()
+  const [busy, setBusy] = useState(false)
+  if (asks && settings) {
+    // The browser wants a click before it lets a page write to a folder again.
+    const save = async () => {
+      setBusy(true)
+      try { if (await weeklyBackup(settings.user_id, { clicked: true }) !== 'ask') setAsks(false) } catch { navigate(pagePath('backup')) }
+      setBusy(false)
+    }
+    return <p className={`text-[15px] text-ink-soft ${className}`}>It is time for the weekly backup. <button className="btn-quiet" disabled={busy} onClick={() => void save()}>{busy ? 'Saving…' : 'Save it now'}</button></p>
+  }
   if (status !== 'ready' || !settings || !backupDue(settings.last_backup_at, today())) return null
   return (
     <p className={`text-[15px] text-ink-soft ${className}`}>

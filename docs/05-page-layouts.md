@@ -119,3 +119,7 @@ In single-page mode choosing a note on B3 or B4 turns to the writing page.
 | Cover | "Close book" |
 
 Arrow keys are ignored while typing, or while a dialog or tracker grid is in use.
+
+## On paper
+
+`/print` is not a page of the book. It lays out a month or the year on A5 for the browser's print window: title, welcome, goals, then each month with its trackers, weeks, books, films, gratitude, reflections and photographs, then Year in Pixels and the letter (D30). Printing waits until the photographs have loaded.

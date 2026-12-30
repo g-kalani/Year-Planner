@@ -1,17 +1,24 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { isDemo } from '../demo/mode'
 import { supabase } from '../lib/supabase'
+import { withDeviceCopy } from './deviceCopy'
 import type { TableName, Tables } from './schema'
 import { JournalStore, type Backend, type Condition, type Key } from './store'
 import { supabaseBackend } from './supabaseBackend'
 
-const database = supabaseBackend(supabase)
+export const database = supabaseBackend(supabase)
+const journal = withDeviceCopy(database)
 /** The demo journal never reaches the database. Its part of the program is fetched only when it is opened. */
-const backend = async () => (isDemo() ? (await import('../demo/backend')).demoBackend : database)
+const backend = async () => (isDemo() ? (await import('../demo/backend')).demoBackend : journal)
+/** Says so at once when there is no connection. Renewing a lapsed login would otherwise be tried for half a minute. */
+const sending = () => {
+  if (!isDemo() && !navigator.onLine) throw new Error('There is no connection.')
+  return backend()
+}
 const either: Backend = {
   read: async (...query) => (await backend()).read(...query),
-  write: async (...edit) => (await backend()).write(...edit),
-  remove: async (...row) => (await backend()).remove(...row),
+  write: async (...edit) => (await sending()).write(...edit),
+  remove: async (...row) => (await sending()).remove(...row),
 }
 
 export const store = new JournalStore(either)

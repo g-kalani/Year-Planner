@@ -47,6 +47,8 @@ interface Pending {
   failed?: string
   /** Parting messages that carried exactly this edit. See `parting`. */
   batches: string[]
+  /** Taken up without a connection: ask first whether one of `batches` arrived. */
+  doubt?: boolean
 }
 
 /** An unsent edit as it is kept on the device, with the whole row as it looked. */
@@ -59,7 +61,7 @@ export interface QueryState {
 export const TYPING_PAUSE = 600
 const RETRY_STEPS = [1000, 2000, 5000, 10_000, 30_000]
 
-const matches = (row: Row, where: readonly Condition[]) =>
+export const matches = (row: Row, where: readonly Condition[]) =>
   where.every(([column, op, value]) => {
     const v = row[column] as string | number | boolean
     if (v === null || v === undefined) return false
@@ -80,6 +82,7 @@ export class JournalStore {
   private blockedUntil = 0
   private keeper: ((entries: Kept[]) => void) | null = null
   private kept = false
+  private arrived: ((batches: string[]) => Promise<ReadonlySet<string>>) | null = null
   private epoch = 0
   private idle: (() => void)[] = []
   private saveState: SaveState = { kind: 'saved' }
@@ -207,7 +210,7 @@ export class JournalStore {
   private enqueue(entry: Pending) {
     for (const read of this.reads) read.add(`${entry.table}/${entry.id}`)
     const existing = this.queue.findLast((p) => p.table === entry.table && p.id === entry.id && p !== this.sending)
-    if (existing && !existing.remove && !entry.remove) {
+    if (existing && !existing.remove && !existing.doubt && !entry.remove) {
       Object.assign(existing.patch, entry.patch)
       // A row being created is never held back, because others may depend on it.
       existing.readyAt = existing.isNew ? Math.min(existing.readyAt, entry.readyAt) : entry.readyAt
@@ -266,6 +269,8 @@ export class JournalStore {
    * message is noted on each edit, so the next visit can ask the database whether it arrived.
    */
   parting(): string | null {
+    // While it is unclear what an earlier page delivered, everything waits on the device instead.
+    if (this.queue.some((p) => p.doubt)) return null
     const going = this.queue.filter((p) => !p.failed)
     if (!going.length) return null
     const batch = crypto.randomUUID()
@@ -274,7 +279,7 @@ export class JournalStore {
     return JSON.stringify({ ops: this.partingOps(), batch })
   }
   /** How long that message would be. */
-  partingSize = () => JSON.stringify(this.partingOps()).length
+  partingSize = () => this.queue.some((p) => p.doubt) ? 0 : JSON.stringify(this.partingOps()).length
   private partingOps = () => this.queue.filter((p) => !p.failed)
     .map((p) => ({ table: p.table, key: p.key, patch: p.patch, kind: p.remove ? 'remove' : p.isNew ? 'insert' : 'update' }))
 
@@ -291,13 +296,17 @@ export class JournalStore {
       ({ table, id, key, remove, patch, isNew, batches, full: this.table(table).get(id) ?? null })))
   }
 
-  /** Continues with edits an earlier visit could not send. They come before anything written since. */
-  takeUp(entries: Kept[]) {
+  /**
+   * Continues with edits an earlier visit could not send. They come before anything written since.
+   * With `arrived`, those that may have reached the database after all are looked up before they are sent.
+   */
+  takeUp(entries: Kept[], arrived?: (batches: string[]) => Promise<ReadonlySet<string>>) {
+    this.arrived = arrived ?? null
     for (const { table, id, key, remove, patch, full } of entries) {
       if (remove) this.table(table).delete(id)
       else this.table(table).set(id, { ...full, ...key, ...patch })
     }
-    this.queue.unshift(...entries.map(({ full: _full, ...e }) => ({ ...e, readyAt: 0 })))
+    this.queue.unshift(...entries.map(({ full: _full, ...e }) => ({ ...e, readyAt: 0, doubt: Boolean(arrived && e.batches.length) })))
     for (const table of new Set(entries.map((e) => e.table))) this.bump(table)
     this.updateSaveState()
     this.pump()
@@ -343,8 +352,15 @@ export class JournalStore {
     this.sending = entry
     this.updateSaveState()
     const patch = entry.patch
+    let known = false
     try {
-      if (entry.remove) await this.backend.remove(entry.table, entry.key)
+      if (entry.doubt) {
+        known = (await this.arrived!(entry.batches)).size > 0
+        if (epoch !== this.epoch) return
+        entry.doubt = false
+      }
+      if (known) { /* It is there already, and may have been changed since on another device. */ }
+      else if (entry.remove) await this.backend.remove(entry.table, entry.key)
       else {
         const full = this.table(entry.table).get(entry.id) ?? { ...entry.key, ...patch }
         await this.backend.write(entry.table, entry.key, patch, full, entry.isNew)
@@ -352,6 +368,7 @@ export class JournalStore {
       if (epoch !== this.epoch) return
       this.queue = this.queue.filter((p) => p !== entry)
       this.failures = 0
+      if (known) this.refresh()
     } catch (error) {
       if (epoch !== this.epoch) return
       if (error instanceof BackendError && error.permanent) {
@@ -374,7 +391,7 @@ export class JournalStore {
     this.queue = this.queue.filter((p) => {
       const k = `${p.table}/${p.id}`
       const first = seen.get(k)
-      if (first && !first.remove && !p.remove) {
+      if (first && !first.remove && !first.doubt && !p.remove) {
         Object.assign(first.patch, p.patch)
         first.failed = undefined
         first.batches = []

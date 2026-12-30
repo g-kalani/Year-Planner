@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { CoverScreen } from './book/CoverScreen'
 import { OpenBook } from './book/OpenBook'
@@ -5,6 +6,8 @@ import { RequireSession } from './book/RequireSession'
 import { useSafeKeeping } from './book/useSafeKeeping'
 import { AuthProvider } from './data/auth'
 import { isConfigured } from './lib/supabase'
+
+const PrintedYear = lazy(() => import('./pages/print/PrintedYear').then((m) => ({ default: m.PrintedYear })))
 
 export function App() {
   useSafeKeeping()
@@ -23,6 +26,7 @@ export function App() {
           <Route path="/" element={<CoverScreen key="cover" />} />
           <Route path="/login" element={<CoverScreen key="cover" />} />
           <Route path="/journal/:slug" element={<RequireSession><OpenBook /></RequireSession>} />
+          <Route path="/print" element={<RequireSession><Suspense fallback={<div className="desk" />}><PrintedYear /></Suspense></RequireSession>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

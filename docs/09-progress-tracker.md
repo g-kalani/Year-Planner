@@ -125,6 +125,10 @@ Last updated: 30 December 2026, after January was approved and February–Decemb
 | Backup reminder; ZIP written and read in pieces | Completed |
 | Public demo that saves nothing | Completed |
 | Password change in the app | Completed |
+| Opening without a connection | Completed |
+| Weekly backup into a folder | Completed |
+| Printing a month or the year | Completed |
+| Email: reminders and password reset | Put off by the owner |
 | Home-screen installation | Built; needs a check on a real phone once online |
 | Automatic checks on GitHub, linter | Completed |
 
@@ -141,7 +145,8 @@ Last updated: 30 December 2026, after January was approved and February–Decemb
 
 - Sign-ups are disabled for the local database by configuration. In production this is a dashboard setting and must be done by hand (document 08, step 2.3).
 - Not yet deployed. Tested in Chrome only, with phone and tablet sizes emulated.
-- There is no offline mode: the journal needs a connection to open. Edits made after it was opened are kept on the device until they can be sent.
+- Opening without a connection has to be switched on for each device, and does not include photographs.
+- Weekly backups are made only while the journal is open, in Chrome or Edge on a computer.
 - An edit made offline that is sent days later still wins over a newer one to the same field from another device.
 - HEIC photographs open only in browsers that can decode them, such as Safari.
 - Photographs are stored at up to 2400 px, not at original size.

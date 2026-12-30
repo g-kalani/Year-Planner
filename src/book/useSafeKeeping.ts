@@ -14,7 +14,7 @@ export function useSafeKeeping() {
       if (document.visibilityState === 'hidden') { part(); store.flush().catch(() => undefined) }
       else if (Date.now() - last > 20_000) { last = Date.now(); store.refresh() }
     }
-    const online = () => { if (store.getSaveState().kind === 'waiting') store.retry() }
+    const online = () => { if (store.getSaveState().kind === 'waiting') store.retry(); store.refresh() }
     // Ordinary edits are sent as the page closes. Ask only when that cannot work.
     const leaving = (e: BeforeUnloadEvent) => {
       const state = store.getSaveState().kind

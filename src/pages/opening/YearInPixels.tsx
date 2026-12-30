@@ -15,18 +15,23 @@ const DATES = MONTH_NAMES.flatMap((_, i) => daysOfMonth(JOURNAL_YEAR, i + 1))
 const at = (date: string) => { const { month, day } = parts(date); return `M${(day - 1) * 6 + 0.5} ${(month - 1) * 6 + 0.5}h5v5h-5z` }
 const BLANKS = DATES.map(at).join('')
 
-/** The whole year of one tracker, small: a row for each month. */
+/** The squares of one tracker: a row for each month. */
+export const YearGrid = ({ marks }: { marks: { date: string; colour: string }[] }) => (
+  <svg viewBox="0 0 186 72" className="block w-full" aria-hidden="true">
+    <path d={BLANKS} fill="none" stroke="var(--color-rule)" strokeWidth={0.5} />
+    {marks.map(({ date, colour }) => <path key={date} d={at(date)} fill={colour} />)}
+  </svg>
+)
+
+/** The whole year of one tracker, small. */
 function MiniYear({ tracker, data, onOpen }: { tracker: Tracked; data: TrackerData; onOpen(): void }) {
-  const marks = DATES.flatMap((date) => { const mark = markOf(tracker, date, data); return mark ? [{ date, mark }] : [] })
+  const marks = DATES.flatMap((date) => { const mark = markOf(tracker, date, data); return mark ? [{ date, colour: mark.colour }] : [] })
   const count = `${marks.length} ${marks.length === 1 ? 'day' : 'days'}`
   return (
     <button data-mini={tracker.id} data-count={marks.length} aria-label={`${tracker.label}, ${count} recorded. Look closer`} onClick={onOpen}
       className="rounded-[2px] p-1.5 text-left transition-colors hover:bg-cream/60">
       <span className="mb-1 flex items-baseline justify-between gap-2"><span className="heading truncate !text-[17px]">{tracker.label}</span><span className="label shrink-0 !text-[13px]">{marks.length ? count : ''}</span></span>
-      <svg viewBox="0 0 186 72" className="block w-full" aria-hidden="true">
-        <path d={BLANKS} fill="none" stroke="var(--color-rule)" strokeWidth={0.5} />
-        {marks.map(({ date, mark }) => <path key={date} d={at(date)} fill={mark.colour} />)}
-      </svg>
+      <YearGrid marks={marks} />
     </button>
   )
 }

@@ -1,9 +1,10 @@
-import type { AuthError } from '@supabase/supabase-js'
+import { isAuthRetryableFetchError, type AuthError } from '@supabase/supabase-js'
 import { createContext, use, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { DEMO_VISIT, isDemo, isDemoLogin, setDemo } from '../demo/mode'
 import { forgetImages } from '../lib/images'
 import { rememberToken, supabase } from '../lib/supabase'
+import { copyOwner, forgetCopy } from './deviceCopy'
 import { clearShared, store } from './hooks'
 import { stopKeeping } from './unsent'
 
@@ -21,6 +22,8 @@ interface Auth {
 
 const AuthContext = createContext<Auth | null>(null)
 let lastUser: string | undefined
+/** How long to wait for a poor connection before opening the copy on this device. */
+const PATIENCE = 5000
 
 function forgetEverything() {
   store.clear()
@@ -40,8 +43,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Visit | null | undefined>(() => (isDemo() ? DEMO_VISIT : undefined))
 
   useEffect(() => {
-    if (!isDemo()) void supabase.auth.getSession().then(({ data }) => { rememberToken(data.session?.access_token); setSession(data.session) })
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => {
+    // Without a connection a lapsed login cannot be renewed. The copy on this device opens regardless:
+    // it is there only because its owner has not logged out. The login is renewed once that is possible.
+    const owner = copyOwner()
+    const openCopy = () => { if (!isDemo()) setSession((old) => old ?? { user: { id: owner!.id, email: owner!.email } }) }
+    const patience = owner?.complete ? setTimeout(openCopy, navigator.onLine ? PATIENCE : 0) : undefined
+    if (!isDemo()) {
+      void supabase.auth.getSession().then(({ data, error }) => {
+        clearTimeout(patience)
+        if (isDemo()) return
+        if (!data.session && owner?.complete && error && isAuthRetryableFetchError(error)) return openCopy()
+        rememberToken(data.session?.access_token)
+        setSession(data.session)
+      })
+    }
+    const { data } = supabase.auth.onAuthStateChange((event, next) => {
+      // Whether there was a session to begin with is settled above.
+      if (event === 'INITIAL_SESSION' && !next) return
       // Someone may sign in to a real journal in another tab. The demo stays the demo.
       if (isDemo()) return
       rememberToken(next?.access_token)
@@ -50,10 +68,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // A lapsed session keeps unsent writing for the same person, and only for them.
         if (lastUser && lastUser !== user) { stopKeeping(); forgetEverything() }
         lastUser = user
+        if (copyOwner() && copyOwner()!.id !== user) void forgetCopy()
       }
       setSession((old) => (old?.access_token === next?.access_token && old !== undefined ? old : next))
     })
-    return () => data.subscription.unsubscribe()
+    return () => { clearTimeout(patience); data.subscription.unsubscribe() }
   }, [])
 
   const value = useMemo<Auth>(() => ({
@@ -89,6 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (error) throw error
       forgetEverything()
       stopKeeping()
+      await forgetCopy()
     },
     async changePassword(current, next) {
       if (isDemo()) throw new Error('The demo has no password of its own.')

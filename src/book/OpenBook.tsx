@@ -13,6 +13,7 @@ import { PageTurner } from './PageTurner'
 import { monthSlug, pagePath } from './paths'
 import { SaveIndicator } from './SaveIndicator'
 import { useBookSize } from './useBookSize'
+import { useWeeklyBackup } from './useWeeklyBackup'
 
 function MonthTabs({ current, height }: { current?: number; height: number }) {
   const navigate = useNavigate()
@@ -38,6 +39,7 @@ export function OpenBook() {
   const navigate = useNavigate()
   const { mode, phone, pageW, pageH } = useBookSize()
   const [drawer, setDrawer] = useState(false)
+  useWeeklyBackup()
   const touch = useRef<{ x: number; y: number } | null>(null)
   // The last edits of a page closed a moment ago may land just after this one was read.
   useEffect(() => { const settle = setTimeout(() => store.refresh(), 2500); return () => clearTimeout(settle) }, [])

@@ -39,7 +39,7 @@ async function arrived(batches: string[]): Promise<Set<string>> {
   return new Set(data.map((r) => r.id as string))
 }
 
-async function start(store: JournalStore, user: string) {
+async function start(store: JournalStore, user: string, offline: boolean) {
   await hold()
   const alive = new Set((await navigator.locks?.query())?.held?.map((l) => l.name))
   const left = Object.keys(localStorage).filter((name) => {
@@ -49,17 +49,21 @@ async function start(store: JournalStore, user: string) {
     return of === tab ? !store.hasUnsaved() : !alive.has(`${PREFIX}/${of}`)
   })
   const entries = left.flatMap(read)
-  const seen = await arrived([...new Set(entries.flatMap((e) => e.batches))])
   // Sending an edit that did arrive could overwrite something newer from another device.
-  store.takeUp(entries.filter((e) => !e.batches.some((b) => seen.has(b))))
+  // Without a connection that cannot be known yet, so the store asks before it sends them.
+  if (offline) store.takeUp(entries, arrived)
+  else {
+    const seen = await arrived([...new Set(entries.flatMap((e) => e.batches))])
+    store.takeUp(entries.filter((e) => !e.batches.some((b) => seen.has(b))))
+  }
   store.keepOn((kept) => write(user, kept))
   left.filter((name) => name !== address(user)).forEach((name) => localStorage.removeItem(name))
 }
 
 /** Takes up what earlier visits left unsent, then keeps a copy of everything unsent from here on. */
-export function keepUnsent(store: JournalStore, user: string): Promise<void> {
+export function keepUnsent(store: JournalStore, user: string, offline = false): Promise<void> {
   if (keeping?.user !== user) {
-    const ready = start(store, user)
+    const ready = start(store, user, offline)
     keeping = { user, ready }
     ready.catch(() => { if (keeping?.ready === ready) keeping = null })
     stop = () => store.keepOn(null)

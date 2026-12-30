@@ -14,7 +14,7 @@ const PHOTOS = 5
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
 /** What the month held, read from its other pages, so the reflection need not start from memory. */
-export function MonthRecap({ month }: { month: number }) {
+export function MonthRecap({ month, photos: withPhotos = true }: { month: number; photos?: boolean }) {
   const navigate = useNavigate()
   const today = useToday()
   const [first, last] = [monthStart(JOURNAL_YEAR, month), monthEnd(JOURNAL_YEAR, month)]
@@ -32,7 +32,7 @@ export function MonthRecap({ month }: { month: number }) {
   const nights = sleep.rows.map((r) => totalMinutes(r.minutes_by_hour)).filter(Boolean)
   const kept = habits.filter((h) => h.kind === 'check' && !h.hidden).map((h) => ({ label: h.label, days: dates.filter((d) => data.check(d, h.id) === 'done').length })).filter((h) => h.days)
   const due = tasks.rows.filter((t) => t.task_date <= today)
-  const photos = memories.list.filter((m) => parts(m.memory_date).month === month).flatMap((m) => m.photos)
+  const photos = !withPhotos ? [] : memories.list.filter((m) => parts(m.memory_date).month === month).flatMap((m) => m.photos)
   const lines = [
     nights.length > 0 && `${formatDuration(Math.round(nights.reduce((a, b) => a + b, 0) / nights.length))} of sleep on average`,
     due.length > 0 && `${due.filter((t) => t.done).length} of ${plural(due.length, 'task')} done`,

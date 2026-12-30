@@ -83,13 +83,15 @@ To put your own copy online with Supabase and Vercel, follow the [deployment gui
 - **The book is a list of pages.** All twelve months come from the same components, and calendars, weeks and trackers are worked out from the date.
 - **Saving is automatic.** Edits appear at once and are sent to the database in order. If the connection drops, they are kept on your device and sent later, even if the tab was closed.
 - **Entries are private.** Row Level Security limits every table and photograph to the signed-in owner. Whoever runs the database can still read it: entries are not end-to-end encrypted.
-- **You can take your data with you.** The journal exports to JSON, or to a ZIP with photographs, and can be restored from either.
+- **You can take your data with you.** The journal exports to JSON, or to a ZIP with photographs, and can be restored from either. In Chrome and Edge on a computer it can save a full copy to a folder every week.
+- **It can become a paper book.** A month or the whole year is laid out for printing, or for saving as a PDF.
 
 ```text
 src/book         cover, login, page turning, contents
 src/pages        the pages themselves: today, opening, month, week, extras
 src/components   shared pieces: checklists, collage, doodles
 src/data         saving, loading and login
+src/offline      keeps the program on the device
 src/demo         the demo journal and its sample entries
 src/lib          dates, sleep, collage and backup logic
 supabase         database structure and access rules
@@ -111,7 +113,7 @@ GitHub runs all of them on every push to `main`. The last two need the local dat
 ## Good to know
 
 - It covers 2027 only and accounts are added by hand.
-- It needs a connection to open; there is no offline mode.
+- It needs a connection to open, unless *Open without internet on this device* is switched on under *Backup and account*. Photographs always need one.
 - It can be added to a phone's home screen.
 - Photographs are reduced to 2400 px on the long side, so keep your originals.
 - It has been tested in Chrome, with phone and tablet sizes simulated.

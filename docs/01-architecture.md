@@ -190,3 +190,14 @@ Vercel serves static files, rewrites unknown paths to `index.html`, and sets sec
 - export, restore and password change are not offered.
 
 A reload keeps the demo open but starts its entries afresh. The browser tests check that the demo sends no request to the database.
+
+## Opening without a connection
+
+- **The program.** `src/offline/sw.js` is a service worker. The build (`vite.config.ts`) gives it the list of files to keep. Pages come from the network if it answers within four seconds, otherwise from the device. A new version takes over once every tab of the old one is closed.
+- **The entries** (D28). `src/data/deviceCopy.ts` wraps the database backend. Everything read or written is noted in IndexedDB too, and the whole journal is copied again shortly after each visit begins. If the database cannot be reached, reads come from the copy.
+- **The login.** A login that lapsed while offline cannot be renewed. The copy opens regardless, since it exists only until its owner logs out, and the login is renewed when a connection returns.
+- **Edits** wait in the ordinary queue. An edit left by an earlier page that may or may not have arrived is marked `doubt`, and looked up before it is sent.
+
+## Weekly backups
+
+`src/data/autoBackup.ts` writes the same ZIP as the export into a folder chosen once, half a minute into a visit, when seven days have passed. The browser may ask for permission again after a restart; the Today page then shows *Save it now*. It keeps its four newest files and touches nothing else in the folder.

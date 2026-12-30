@@ -67,7 +67,7 @@ npx supabase db push
 
 ### On your phone
 
-Open the site in the phone's browser and choose *Add to Home Screen* (Safari) or *Install app* (Chrome). It opens at Today. It still needs a connection to open.
+Open the site in the phone's browser and choose *Add to Home Screen* (Safari) or *Install app* (Chrome). It opens at Today. To open it without a connection as well, switch on *Open without internet on this device* under *Backup and account*. Do that only on a device that is yours alone.
 
 ### Moving what you wrote locally
 
@@ -112,6 +112,7 @@ In the app: *Backup and account* → **Change password**. If someone has forgott
 The free Supabase plan does **not** include downloadable automatic backups, so the export is your backup.
 
 1. *Backup and account* page → **Export with photographs**. Weekly is a good rhythm; Sunday Reset is a natural moment. After two weeks without one, the journal reminds you.
+   In Chrome or Edge on a computer, **Save copies automatically** does this every week, while the journal is open. Choose a folder that OneDrive or Google Drive keeps in step.
 2. Keep the file somewhere other than this computer.
 3. To restore: sign in, choose the file on the same page, and confirm. Entries in the file replace entries with the same identity; everything else is left alone.
 

@@ -33,7 +33,7 @@ Opening pages · 12 monthly sections · 53 weekly spreads · Year in Pixels · M
 
 ### Out of scope
 
-Multiple users or sharing, public registration, notifications and reminders, calendar integrations, offline editing, years other than 2027, native mobile apps.
+Sharing one journal between people, public registration, notifications and email, calendar integrations, years other than 2027, native mobile apps.
 
 ### Approval gate
 
@@ -62,6 +62,9 @@ January was built first, revised once, and approved by the owner on 30 December 
 | F17 | Search across everything written | 05 |
 | F18 | Parts of the weekly and monthly pages can be left out | 02, 05 |
 | F19 | A public demo with sample entries, in which nothing is saved | 01 |
+| F20 | Opening without a connection, where the owner switched it on | 01 |
+| F21 | A weekly full backup into a chosen folder | 01, 08 |
+| F22 | A month or the year laid out for paper or PDF | 05 |
 
 ## Non-functional requirements
 
@@ -107,5 +110,8 @@ These were unclear, conflicting or missing in the brief. Each is resolved here a
 | D23 | When does a day end? | At 3 in the morning. Until then "today" is still the evening before, so a late entry lands on the day it is about. |
 | D24 | Is unsent writing kept on the device? | Yes, in local storage, and only until the database has it. This changed an earlier rule against storing journal content locally: losing writing was judged worse than a short-lived copy on the owner's own device. Logging out leaves none behind. |
 | D25 | Hiding a section that has writing in it | It stays visible on the pages where something is written, and disappears from the rest. |
+| D28 | Are entries kept on the device for offline use? | Only where the owner switches it on, because it is a readable copy of the whole journal. Off by default. Logging out, or someone else signing in, removes it. The program itself, which holds no entries, is always kept. |
+| D29 | Where do automatic backups go? | Into a folder on the owner's computer. The same Supabase project would be lost together with the journal, and the code repository may be public. |
+| D30 | What does the printed year leave out? | Buttons, empty days, weeks and months, repeating tasks that were never ticked, and the Brain Dump and Notes unless asked for. |
 | D27 | Is the demo an account? | No. Its details are published, and a real account could then be taken over (by changing its password) or filled up by calling the database directly. The login page recognises the details itself and opens sample entries kept in the memory of the tab. |
 | D26 | Repeating tasks | A rule, not copies. A day becomes a row only when it is ticked, edited, moved or removed. To change the days, stop one and add another, so the past stays as it was. |
