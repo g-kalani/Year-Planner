@@ -64,6 +64,15 @@ test('the demo is not an account in the database', async () => {
   expect(error?.code).toBe('invalid_credentials')
 })
 
+test('the cover opens the demo with one click', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Try the demo' }).click()
+  await expect(page).toHaveURL(/\/journal\/today$/)
+  await expect(on(page, 'today').getByRole('heading', { name: 'Thursday' })).toBeVisible()
+  await page.getByRole('button', { name: 'Close book' }).click()
+  await expect(page).toHaveURL(/\/$/)
+})
+
 test('a real journal in one tab and the demo in another stay apart', async ({ context, user }) => {
   const demo = await context.newPage(), real = await context.newPage()
   await enterDemo(demo)

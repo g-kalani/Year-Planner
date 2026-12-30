@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../data/auth'
 import { useRow } from '../data/hooks'
+import { DEMO_EMAIL, DEMO_PASSWORD } from '../demo/mode'
 import { BookCover } from './BookCover'
 import { LoginPage } from './LoginPage'
 import { pagePath } from './paths'
@@ -11,7 +12,7 @@ import { useBookSize } from './useBookSize'
 const OwnCover = () => <BookCover subtitle={useRow('journal_texts', { key: 'cover_subtitle' }).row?.body} />
 
 export function CoverScreen() {
-  const { session } = useAuth()
+  const { session, signIn } = useAuth()
   const { pageW, pageH, mode, phone } = useBookSize()
   const navigate = useNavigate()
   const location = useLocation()
@@ -25,9 +26,16 @@ export function CoverScreen() {
   useEffect(() => { if (asksLogin && session) setOpening(true) }, [asksLogin, session])
 
   const enter = () => navigate(destination, { replace: asksLogin })
-  const width = phone ? Math.min(pageW - 48, (pageH - 40) * 0.72) : pageW
-  const height = phone ? Math.min(pageH - 40, width * 1.42) : pageH
+  // On an upright phone the cover leaves room beneath it for the way into the demo.
+  const roomBeneath = phone && pageH >= 440
+  const tallest = pageH - (roomBeneath ? 100 : 40)
+  const width = phone ? Math.min(pageW - 48, tallest * 0.72) : pageW
+  const height = phone ? Math.min(tallest, width * 1.42) : pageH
   const open = opening && !still
+  // On the cover where it is tall enough, else beneath it. Without room for either, the login page still offers it.
+  const onCover = !phone && height >= 500
+  const demoSpot = onCover ? 'bottom-[9%] pl-[26px]' : roomBeneath ? 'top-full pt-4' : null
+  const tryDemo = async () => { await signIn(DEMO_EMAIL, DEMO_PASSWORD); setOpening(true) }
 
   useEffect(() => { if (opening && still) enter() })
 
@@ -48,10 +56,18 @@ export function CoverScreen() {
                   <LoginPage onBack={() => navigate('/')} />
                 </>
               ) : (
-                <button className="block h-full w-full" aria-label="Open the journal" disabled={session === undefined || opening}
-                  onClick={() => (session ? setOpening(true) : navigate('/login', { state: location.state }))}>
-                  {session ? <OwnCover /> : <BookCover />}
-                </button>
+                <>
+                  <button className="block h-full w-full" aria-label="Open the journal" disabled={session === undefined || opening}
+                    onClick={() => (session ? setOpening(true) : navigate('/login', { state: location.state }))}>
+                    {session ? <OwnCover /> : <BookCover />}
+                  </button>
+                  {session === null && demoSpot && (
+                    <div className={`pointer-events-none absolute inset-x-0 flex justify-center ${demoSpot}`}>
+                      <button type="button" className={`pointer-events-auto min-h-11 rounded-[2px] border px-5 text-[16px] font-medium transition-colors ${onCover ? 'border-cream/70 text-cream hover:bg-cream/15' : 'border-taupe text-ink hover:bg-cream'}`}
+                        onClick={() => void tryDemo()}>Try the demo</button>
+                    </div>
+                  )}
+                </>
               )}
             </div>
             <div className="sheet-paper absolute inset-0 rounded-[3px]" style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }} />

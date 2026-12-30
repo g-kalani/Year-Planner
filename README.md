@@ -1,8 +1,12 @@
 # 2027: A Year of Becoming
 
+**[Open the live demo](https://year-planner-one.vercel.app)** and choose *Try the demo* on the cover. No account needed.
+
 A private digital journal and planner for the year 2027 that looks and behaves like a paper book. You open the cover, turn the pages, tick off the day's tasks, colour in your habits and stick in photographs. Everything you write is saved to a real database.
 
 It is a personal project for its owner and a few friends. Each person has a private journal of their own, and there is no public sign-up.
+
+I decided what it should do and how it should feel, and built it with [Claude Code](https://claude.com/claude-code), an AI coding assistant that wrote the code with me.
 
 ![The closed journal: a terracotta cover with a gold sprig and the title 2027](docs/screenshots/cover.jpg)
 
@@ -12,7 +16,7 @@ The book opens at **Today**: last night's sleep, the day's tasks and dates, ever
 
 ## Try the demo
 
-Open the journal, go to the login page and choose **Fill it in for me**, or type:
+Open the [live site](https://year-planner-one.vercel.app) and choose **Try the demo** on the cover. The login page takes these details as well:
 
 | Email | Password |
 | --- | --- |
@@ -99,7 +103,7 @@ To look around a journal that already has something in it, use the demo details 
 
 The journal runs on the free plans of [Supabase](https://supabase.com) (database, login and photographs) and [Vercel](https://vercel.com) (the website). In short:
 
-1. Create a Supabase project and apply the database structure with `npx supabase db push`.
+1. Create a Supabase project and apply the database structure with `npx supabase db push --remote`.
 2. Turn off public sign-ups in Supabase, then add yourself as a user with a new, strong password.
 3. Import the repository in Vercel and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
 
@@ -134,7 +138,7 @@ tests            unit, database and browser tests
 docs             design and planning documents
 ```
 
-`node scripts/readme-screenshots.mjs` takes the pictures on this page again, while `npm run dev` is running.
+`node scripts/readme-screenshots.mjs` takes the pictures on this page and the link preview again, while `npm run dev` is running.
 
 ## Tests
 

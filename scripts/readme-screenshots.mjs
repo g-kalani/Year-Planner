@@ -56,4 +56,27 @@ const phone = async () => {
   await page.screenshot({ ...shot, path: `${out}/phone.jpg` })
 }
 const names = Object.keys(PAGES).filter((n) => !TALL[n])
-await Promise.all([desk(names.slice(0, 4)), desk(names.slice(4)), ...Object.entries(TALL).map(([n, height]) => desk([n], height)), phone()]).finally(() => browser.close())
+/** The picture a shared link shows, made of the cover and the Today page. */
+const preview = async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
+  const page = await context.newPage()
+  await page.goto(base)
+  const demo = page.getByText('Try the demo')
+  await demo.waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  await demo.evaluate((e) => { e.style.visibility = 'hidden' })
+  const cover = await page.screenshot({ clip: { x: 390, y: 38, width: 660, height: 824 } })
+  await demo.evaluate((e) => { e.style.visibility = '' })
+  await demo.click()
+  await page.getByRole('heading', { name: 'Thursday' }).waitFor()
+  await page.waitForTimeout(400)
+  const inside = await page.screenshot({ clip: { x: 47, y: 52, width: 1322, height: 824 } })
+  const image = (b, style) => `<img src="data:image/png;base64,${b.toString('base64')}" style="position:absolute;border-radius:4px;box-shadow:0 22px 44px -14px rgb(74 59 51/.6);${style}">`
+  const card = await context.newPage()
+  await card.setViewportSize({ width: 1200, height: 627 })
+  await card.setContent(`<body style="margin:0;background:#F0DCC2;overflow:hidden">${image(inside, 'left:316px;top:62px;height:503px')}${image(cover, 'left:56px;top:52px;height:523px')}`)
+  await card.evaluate(() => Promise.all([...document.images].map((i) => i.decode())))
+  await card.screenshot({ ...shot, path: process.argv[2] ? `${out}/preview.jpg` : 'public/preview.jpg' })
+  await context.close()
+}
+await Promise.all([preview(), desk(names.slice(0, 4)), desk(names.slice(4)), ...Object.entries(TALL).map(([n, height]) => desk([n], height)), phone()]).finally(() => browser.close())

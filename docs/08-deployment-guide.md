@@ -46,7 +46,7 @@ git push -u origin main
 ```bash
 npx supabase login
 npx supabase link --project-ref <project ref>
-npx supabase db push
+npx supabase db push --remote
 ```
 
    This creates the tables, policies and the private `journal` bucket.
@@ -62,6 +62,8 @@ npx supabase db push
 1. **Add New → Project**, and import the GitHub repository. Vite is detected; keep the defaults (`npm run build`, output `dist`).
 2. Add the two environment variables for Production.
 3. Deploy. Later pushes to `main` deploy automatically.
+
+For a copy at another address, change the `og:` addresses in `index.html`, which make up the preview of a shared link.
 
 `vercel.json` supplies the single-page rewrite and the security headers. The content security policy allows `*.supabase.co`; if you ever use a custom Supabase domain, add it there.
 

@@ -173,7 +173,7 @@ HEIC files work where the browser can decode them (Safari). Elsewhere the upload
 flowchart LR
   Dev[Local: Vite + Supabase in Docker] -- git push --> GH[GitHub]
   GH -- automatic build --> V[Vercel]
-  Dev -- supabase db push --> SB[(Supabase project)]
+  Dev -- supabase db push --remote --> SB[(Supabase project)]
   V -. publishable key .-> SB
 ```
 
