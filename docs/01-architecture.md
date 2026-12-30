@@ -178,3 +178,15 @@ flowchart LR
 ```
 
 Vercel serves static files, rewrites unknown paths to `index.html`, and sets security headers including a content security policy. Details in [08-deployment-guide.md](08-deployment-guide.md).
+
+## The demo journal
+
+`src/demo/mode.ts` holds the published login and whether this tab is showing the demo. While it is:
+
+- the store reads and writes `src/demo/backend.ts`, which is plain memory filled from `sample.ts`, instead of Supabase;
+- pictures are drawn by `paintings.ts`, and added ones stay in the tab;
+- today is always 14 January 2027, in the middle of the sample entries;
+- sign-ins in other tabs are ignored, and nothing is kept on the device;
+- export, restore and password change are not offered.
+
+A reload keeps the demo open but starts its entries afresh. The browser tests check that the demo sends no request to the database.

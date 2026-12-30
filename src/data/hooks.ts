@@ -1,10 +1,20 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
+import { isDemo } from '../demo/mode'
 import { supabase } from '../lib/supabase'
 import type { TableName, Tables } from './schema'
-import { JournalStore, type Condition, type Key } from './store'
+import { JournalStore, type Backend, type Condition, type Key } from './store'
 import { supabaseBackend } from './supabaseBackend'
 
-export const store = new JournalStore(supabaseBackend(supabase))
+const database = supabaseBackend(supabase)
+/** The demo journal never reaches the database. Its part of the program is fetched only when it is opened. */
+const backend = async () => (isDemo() ? (await import('../demo/backend')).demoBackend : database)
+const either: Backend = {
+  read: async (...query) => (await backend()).read(...query),
+  write: async (...edit) => (await backend()).write(...edit),
+  remove: async (...row) => (await backend()).remove(...row),
+}
+
+export const store = new JournalStore(either)
 
 export interface Rows<T> {
   rows: T[]

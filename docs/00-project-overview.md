@@ -56,11 +56,12 @@ January was built first, revised once, and approved by the owner on 30 December 
 | F11 | Brain Dump and General Notes | 05 |
 | F12 | Autosave with a subtle state indicator, retry and error messages | 01 |
 | F13 | JSON export, ZIP export with photographs, restore | 01, 08 |
-| F14 | Single-owner authentication, protected routes, row level security, private images | 01, 02 |
+| F14 | Accounts added by the owner, each with a separate journal; password change; protected routes, row level security, private images | 01, 02 |
 | F15 | Today: sleep, tasks, dates, trackers and gratitude of the current day in one place | 05 |
 | F16 | Moving unfinished tasks to another day, and tasks that repeat | 02, 05 |
 | F17 | Search across everything written | 05 |
 | F18 | Parts of the weekly and monthly pages can be left out | 02, 05 |
+| F19 | A public demo with sample entries, in which nothing is saved | 01 |
 
 ## Non-functional requirements
 
@@ -106,4 +107,5 @@ These were unclear, conflicting or missing in the brief. Each is resolved here a
 | D23 | When does a day end? | At 3 in the morning. Until then "today" is still the evening before, so a late entry lands on the day it is about. |
 | D24 | Is unsent writing kept on the device? | Yes, in local storage, and only until the database has it. This changed an earlier rule against storing journal content locally: losing writing was judged worse than a short-lived copy on the owner's own device. Logging out leaves none behind. |
 | D25 | Hiding a section that has writing in it | It stays visible on the pages where something is written, and disappears from the rest. |
+| D27 | Is the demo an account? | No. Its details are published, and a real account could then be taken over (by changing its password) or filled up by calling the database directly. The login page recognises the details itself and opens sample entries kept in the memory of the tab. |
 | D26 | Repeating tasks | A rule, not copies. A day becomes a row only when it is ticked, edited, moved or removed. To change the days, stop one and add another, so the past stays as it was. |

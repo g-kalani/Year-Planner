@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../data/auth'
 import { store } from '../data/hooks'
+import { isDemo } from '../demo/mode'
 import { keepUnsent } from '../data/unsent'
 import { supabase } from '../lib/supabase'
 
@@ -16,6 +17,7 @@ export function RequireSession({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!user) return
+    if (isDemo()) { setPrepared(user); return }
     let current = true
     setFailed(false)
     const prepare = async () => {

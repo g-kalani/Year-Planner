@@ -1,3 +1,4 @@
+import { isDemo } from '../demo/mode'
 import { BUCKET, supabase } from './supabase'
 
 export type Area = 'vision' | 'memories' | 'covers'
@@ -37,6 +38,12 @@ async function prepare(file: File): Promise<{ blob: Blob; width: number; height:
 const extension = (type: string) => ({ 'image/webp': 'webp', 'image/png': 'png' })[type] ?? 'jpg'
 
 export async function uploadPicture(file: File, area: Area): Promise<StoredPicture> {
+  if (isDemo()) {
+    const { blob, width, height } = await prepare(file)
+    const path = `demo/${crypto.randomUUID()}`
+    addresses.set(path, { url: URL.createObjectURL(blob), expires: Infinity })
+    return { path, width, height }
+  }
   const { data } = await supabase.auth.getSession()
   const user = data.session?.user.id
   if (!user) throw new Error('Please sign in again before adding pictures.')
@@ -51,7 +58,7 @@ export async function uploadPicture(file: File, area: Area): Promise<StoredPictu
 /** Removes files after their rows are gone. A leftover file is harmless, so failures are not reported. */
 export async function removeFiles(paths: (string | null | undefined)[]) {
   const real = paths.filter((p): p is string => Boolean(p))
-  if (real.length) await supabase.storage.from(BUCKET).remove(real).catch(() => undefined)
+  if (real.length && !isDemo()) await supabase.storage.from(BUCKET).remove(real).catch(() => undefined)
 }
 
 // ── addresses for private files ──────────────────────────────────────
@@ -80,6 +87,13 @@ async function signWaiting() {
 export function pictureUrl(path: string, renew = false): Promise<string> {
   const known = addresses.get(path)
   if (known && known.expires > Date.now() && !renew) return Promise.resolve(known.url)
+  if (isDemo()) {
+    return import('../demo/paintings').then(({ paint }) => {
+      const url = paint(path)
+      if (!url) throw new Error('This picture could not be found.')
+      return url
+    })
+  }
   return new Promise((resolve, reject) => {
     if (waiting.size === 0) setTimeout(() => void signWaiting(), 10)
     waiting.set(path, [...(waiting.get(path) ?? []), { resolve, reject }])

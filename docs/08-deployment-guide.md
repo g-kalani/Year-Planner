@@ -51,7 +51,7 @@ npx supabase db push
 
    This creates the tables, policies and the private `journal` bucket.
 3. **Authentication → Sign In / Providers:** turn **off** "Allow new users to sign up" and leave anonymous sign-ins off. Keep the Email provider on.
-4. **Authentication → Users → Add user:** your email, a long unique password, and "Auto confirm user". This is the only account.
+4. **Authentication → Users → Add user:** your email, a long unique password, and "Auto confirm user". See *Friends* below for more accounts.
 5. **Authentication → URL Configuration:** set the Site URL to the Vercel address once you have it.
 6. **Project Settings → API:** copy the project URL and the publishable (anon) key.
 
@@ -84,11 +84,28 @@ On the local journal: *Backup and account* → **Export with photographs**. On t
 curl -X POST "<url>/auth/v1/signup" -H "apikey: <anon key>" -H "Content-Type: application/json" -d '{"email":"test@example.com","password":"a-long-test-password"}'
 ```
 
+- [ ] The demo opens with the details on the login page.
 - [ ] Security Advisor in the Supabase dashboard reports no table without RLS.
+
+## Friends
+
+Every account has its own separate journal. To add someone:
+
+1. **Authentication → Users → Add user:** their email, a temporary password, and "Auto confirm user". Leave public sign-ups off.
+2. Send them the address and the temporary password, by different routes if you can.
+3. They sign in and choose their own under *Backup and account* → **Change password**.
+
+Tell them two things first. As the owner of the Supabase project you can technically read their entries, because they are not end-to-end encrypted. And everyone shares the 1 GB of storage, so they should make their own backups too.
+
+To remove someone, let them export first, then delete the user. That deletes their entries. Their pictures are in the `journal` bucket, in a folder named after the user's id, and have to be deleted there. Do that **before** deleting the user, while the id is still easy to find.
+
+## The demo
+
+It needs no setup and is not an account: do not create one for `demo@example.com`. Its details are in `src/demo/mode.ts` and its sample entries in `src/demo/sample.ts`.
 
 ## Changing the password
 
-In the Supabase dashboard, under Authentication → Users. There is no reset link in the app, because a private site with one owner does not need to send email.
+In the app: *Backup and account* → **Change password**. If someone has forgotten theirs, set up a new one for them with the Supabase dashboard; the app sends no email and has no reset link.
 
 ## Backups
 

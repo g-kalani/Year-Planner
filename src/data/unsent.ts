@@ -44,14 +44,16 @@ async function start(store: JournalStore, user: string) {
   const alive = new Set((await navigator.locks?.query())?.held?.map((l) => l.name))
   const left = Object.keys(localStorage).filter((name) => {
     const [prefix, owner, of] = name.split('/')
-    return prefix === PREFIX && owner === user && of !== tab && !alive.has(`${PREFIX}/${of}`)
+    if (prefix !== PREFIX || owner !== user) return false
+    // This tab left something itself if someone else used it since. Otherwise it still has it in memory.
+    return of === tab ? !store.hasUnsaved() : !alive.has(`${PREFIX}/${of}`)
   })
   const entries = left.flatMap(read)
   const seen = await arrived([...new Set(entries.flatMap((e) => e.batches))])
   // Sending an edit that did arrive could overwrite something newer from another device.
   store.takeUp(entries.filter((e) => !e.batches.some((b) => seen.has(b))))
   store.keepOn((kept) => write(user, kept))
-  left.forEach((name) => localStorage.removeItem(name))
+  left.filter((name) => name !== address(user)).forEach((name) => localStorage.removeItem(name))
 }
 
 /** Takes up what earlier visits left unsent, then keeps a copy of everything unsent from here on. */

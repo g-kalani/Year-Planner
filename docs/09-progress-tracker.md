@@ -123,8 +123,10 @@ Last updated: 30 December 2026, after January was approved and February–Decemb
 | Save order after a network fault; safe-keeping on the closed cover | Completed |
 | Unsent edits kept on the device | Completed |
 | Backup reminder; ZIP written and read in pieces | Completed |
+| Public demo that saves nothing | Completed |
+| Password change in the app | Completed |
 | Home-screen installation | Built; needs a check on a real phone once online |
-| Automatic checks on GitHub, linter | Built; first run happens after the first push |
+| Automatic checks on GitHub, linter | Completed |
 
 ## Phase 6 — Final testing and deployment
 

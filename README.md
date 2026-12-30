@@ -2,7 +2,9 @@
 
 A private digital journal and planner for the year 2027 that looks and behaves like a paper book. You open the cover, turn the pages, tick off the day's tasks, colour in your habits and stick in photographs. Everything you write is saved to a real database.
 
-It is a personal project, built for one person: each copy has a single owner and no public sign-up.
+It is a personal project for its owner and a few friends. Each person has a private journal of their own, and there is no public sign-up.
+
+Anyone can try the **demo**: its email and password are on the login page. It opens a sample journal in which nothing you change is saved.
 
 ![The closed journal: a terracotta cover with a gold sprig and the title 2027](docs/screenshots/cover.jpg)
 
@@ -63,7 +65,7 @@ npm run local:setup    # creates your login and prints it
 npm run dev            # then open http://localhost:5173
 ```
 
-To look around a journal that already has something in it, run `node scripts/demo-account.mjs` (needs Google Chrome). It creates a separate sample account and prints its login.
+To look around a journal that already has something in it, use the demo details on the login page.
 
 > `npm run db:reset` erases the local journal. Use `npm run db:stop` to simply stop the database.
 
@@ -80,7 +82,7 @@ To put your own copy online with Supabase and Vercel, follow the [deployment gui
 
 - **The book is a list of pages.** All twelve months come from the same components, and calendars, weeks and trackers are worked out from the date.
 - **Saving is automatic.** Edits appear at once and are sent to the database in order. If the connection drops, they are kept on your device and sent later, even if the tab was closed.
-- **Entries are private.** Row Level Security limits every table and photograph to the signed-in owner.
+- **Entries are private.** Row Level Security limits every table and photograph to the signed-in owner. Whoever runs the database can still read it: entries are not end-to-end encrypted.
 - **You can take your data with you.** The journal exports to JSON, or to a ZIP with photographs, and can be restored from either.
 
 ```text
@@ -88,6 +90,7 @@ src/book         cover, login, page turning, contents
 src/pages        the pages themselves: today, opening, month, week, extras
 src/components   shared pieces: checklists, collage, doodles
 src/data         saving, loading and login
+src/demo         the demo journal and its sample entries
 src/lib          dates, sleep, collage and backup logic
 supabase         database structure and access rules
 tests            unit, database and browser tests
@@ -107,7 +110,7 @@ GitHub runs all of them on every push to `main`. The last two need the local dat
 
 ## Good to know
 
-- It covers 2027 only and is written for a single owner.
+- It covers 2027 only and accounts are added by hand.
 - It needs a connection to open; there is no offline mode.
 - It can be added to a phone's home screen.
 - Photographs are reduced to 2400 px on the long side, so keep your originals.

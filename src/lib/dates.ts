@@ -89,8 +89,14 @@ export function calendarDay(at: Date): ISODate {
 
 /** A day of the journal lasts until this hour of the next morning, so a late evening is still today. */
 export const DAY_BEGINS_AT = 3
-export const today = (now: Date = new Date()): ISODate =>
-  now.getHours() < DAY_BEGINS_AT ? addDays(calendarDay(now), -1) : calendarDay(now)
+let pinned: ISODate | null = null
+/** Holds today at one day, for the demo journal. */
+export const pinToday = (date: ISODate | null) => { pinned = date }
+export function today(at?: Date): ISODate {
+  if (!at && pinned) return pinned
+  const now = at ?? new Date()
+  return now.getHours() < DAY_BEGINS_AT ? addDays(calendarDay(now), -1) : calendarDay(now)
+}
 
 export function clampToYear(date: ISODate, year: number): ISODate {
   const first = toISO(year, 1, 1)

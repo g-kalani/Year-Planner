@@ -1,16 +1,22 @@
-import type { Session } from '@supabase/supabase-js'
+import type { AuthError } from '@supabase/supabase-js'
 import { createContext, use, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
+import { DEMO_VISIT, isDemo, isDemoLogin, setDemo } from '../demo/mode'
 import { forgetImages } from '../lib/images'
 import { rememberToken, supabase } from '../lib/supabase'
 import { clearShared, store } from './hooks'
 import { stopKeeping } from './unsent'
 
+interface Visit { access_token?: string; user: { id: string; email?: string } }
+
 interface Auth {
   /** undefined while the saved session is being restored */
-  session: Session | null | undefined
+  session: Visit | null | undefined
   signIn(email: string, password: string): Promise<void>
   /** Saves pending changes first. Throws, still signed in, if something could not be saved. */
   signOut(options?: { discard?: boolean }): Promise<void>
+  /** Other devices are signed out. */
+  changePassword(current: string, next: string): Promise<void>
 }
 
 const AuthContext = createContext<Auth | null>(null)
@@ -22,12 +28,22 @@ function forgetEverything() {
   forgetImages()
 }
 
+const explain = (error: AuthError, wrong: string) => new Error(
+  error.code === 'invalid_credentials' ? wrong
+  : error.code === 'same_password' ? 'The new password is the same as the current one.'
+  : error.code === 'weak_password' ? 'That password is too easy to guess. Choose a longer one.'
+  : error.status === 429 ? 'Too many attempts. Wait a minute, then try again.'
+  : 'The journal could not be reached. Check your connection and try again.',
+)
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null | undefined>(undefined)
+  const [session, setSession] = useState<Visit | null | undefined>(() => (isDemo() ? DEMO_VISIT : undefined))
 
   useEffect(() => {
-    void supabase.auth.getSession().then(({ data }) => { rememberToken(data.session?.access_token); setSession(data.session) })
+    if (!isDemo()) void supabase.auth.getSession().then(({ data }) => { rememberToken(data.session?.access_token); setSession(data.session) })
     const { data } = supabase.auth.onAuthStateChange((_event, next) => {
+      // Someone may sign in to a real journal in another tab. The demo stays the demo.
+      if (isDemo()) return
       rememberToken(next?.access_token)
       const user = next?.user.id
       if (user) {
@@ -43,22 +59,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Auth>(() => ({
     session,
     async signIn(email, password) {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
-      if (error) {
-        throw new Error(
-          error.code === 'invalid_credentials' ? 'That email and password do not match.'
-          : error.status === 429 ? 'Too many attempts. Wait a minute, then try again.'
-          : 'The journal could not be reached. Check your connection and try again.',
-        )
+      if (isDemoLogin(email, password)) {
+        // What a lapsed session left unsent stays on the device for its owner, and out of the demo.
+        stopKeeping()
+        forgetEverything()
+        rememberToken(undefined)
+        lastUser = undefined
+        setDemo(true)
+        setSession(DEMO_VISIT)
+        return
       }
+      const { error } = await supabase.auth.signInWithPassword({ email, password })
+      if (error) throw explain(error, 'That email and password do not match.')
       store.retry()
     },
     async signOut(options) {
+      if (isDemo()) {
+        forgetEverything()
+        ;(await import('../demo/backend')).startAfresh()
+        setDemo(false)
+        const { data } = await supabase.auth.getSession()
+        rememberToken(data.session?.access_token)
+        // At once, so the redirect to the login happens before the caller goes on to the cover.
+        flushSync(() => setSession(data.session))
+        return
+      }
       if (!options?.discard) await store.flush()
       const { error } = await supabase.auth.signOut({ scope: 'local' })
       if (error) throw error
       forgetEverything()
       stopKeeping()
+    },
+    async changePassword(current, next) {
+      if (isDemo()) throw new Error('The demo has no password of its own.')
+      const { error: wrong } = await supabase.auth.signInWithPassword({ email: session?.user.email ?? '', password: current })
+      if (wrong) throw explain(wrong, 'That is not your current password.')
+      const { error } = await supabase.auth.updateUser({ password: next })
+      if (error) throw explain(error, 'The password could not be changed.')
+      await supabase.auth.signOut({ scope: 'others' })
     },
   }), [session])
 

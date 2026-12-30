@@ -1,3 +1,4 @@
+import { isDemo } from '../demo/mode'
 import { store, useSaveState } from '../data/hooks'
 
 export function SaveIndicator() {
@@ -11,6 +12,9 @@ export function SaveIndicator() {
         <button className="btn-quiet text-[14px]" onClick={() => store.discardFailed()}>Undo it</button>
       </div>
     )
+  }
+  if (isDemo()) {
+    return <span role="status" className="text-[14px] text-ink-soft" data-save-state={state.kind} title="This is the demo. Nothing you change here is saved.">Demo<span className="max-[759px]:sr-only">, changes are not saved</span></span>
   }
   return (
     <span role="status" className="text-[14px] text-ink-soft" data-save-state={state.kind}>

@@ -2,12 +2,14 @@ import { useRef, useState } from 'react'
 import { LogoutButton } from '../../book/LogoutButton'
 import { PageHeader } from '../../components/PageHeader'
 import { useAuth } from '../../data/auth'
+import { isDemo } from '../../demo/mode'
 import { store, useRows } from '../../data/hooks'
 import { supabaseBackend } from '../../data/supabaseBackend'
 import { collect, countEntries, download, readBackup, restore, toJSONFile, toZipFile, type ReadBackup } from '../../lib/backup'
 import { calendarDay, longDate, today } from '../../lib/dates'
 import { JOURNAL_YEAR } from '../../config/journal'
 import { supabase } from '../../lib/supabase'
+import { ChangePassword } from './ChangePassword'
 
 export function BackupPage() {
   const { session } = useAuth()
@@ -16,6 +18,8 @@ export function BackupPage() {
   const [working, setWorking] = useState('')
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null)
   const [chosen, setChosen] = useState<ReadBackup | null>(null)
+
+  const [changing, setChanging] = useState(false)
 
   const run = async (start: string, job: () => Promise<string>) => {
     setWorking(start)
@@ -46,6 +50,16 @@ export function BackupPage() {
     return 'The backup has been restored.'
   })
 
+  if (isDemo()) {
+    return (
+      <>
+        <PageHeader title="Backup and account" />
+        <p className="mb-3">This is the demo. Everything in it is invented, and nothing you change is saved: it starts afresh when you reload or leave.</p>
+        <p className="mb-6">In a real journal, this page makes a backup of every entry and photograph, restores one, and changes your password.</p>
+        <LogoutButton />
+      </>
+    )
+  }
   return (
     <>
       <PageHeader title="Backup and account" />
@@ -75,7 +89,8 @@ export function BackupPage() {
       <section className="mt-auto border-t border-rule pt-4">
         <h2 className="heading mb-1">Account</h2>
         <p className="break-words text-ink-soft">Signed in as {session?.user.email}</p>
-        <LogoutButton />
+        <div className="flex flex-wrap items-start gap-x-6"><button className="btn-quiet" onClick={() => setChanging(true)}>Change password</button><LogoutButton /></div>
+        {changing && <ChangePassword onClose={() => setChanging(false)} />}
       </section>
     </>
   )
