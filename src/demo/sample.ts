@@ -73,7 +73,7 @@ export function sampleTables(): Record<TableName, Row[]> {
       ...task(d(2), ['Call Grandma', true], ['Take down the tree']),
       ...task(d(3), ['Sunday Reset', true]),
       ...task(d(6), ['Buy new running shoes', true]),
-      ...task(d(11), ['Dentist at 10:30', true], ['Finish chapter three and send it to Mira for comments'], ['Groceries', true]),
+      ...task(d(11), ['Dentist at 10:30', true], ['Finish chapter three for Mira'], ['Groceries', true]),
       ...task(d(12), ['Yoga', true], ['Pay the electricity bill']),
       ...task(d(13), ['Lunch with Sam', true]),
       ...task(d(14), ['Buy flowers', true], ['Birthday tea at 4']),

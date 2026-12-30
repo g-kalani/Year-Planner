@@ -4,21 +4,31 @@ A private digital journal and planner for the year 2027 that looks and behaves l
 
 It is a personal project for its owner and a few friends. Each person has a private journal of their own, and there is no public sign-up.
 
-Anyone can try the **demo**: its email and password are on the login page. It opens a sample journal in which nothing you change is saved.
-
 ![The closed journal: a terracotta cover with a gold sprig and the title 2027](docs/screenshots/cover.jpg)
 
 The book opens at **Today**: last night's sleep, the day's tasks and dates, every tracker and a line of gratitude, all in one place.
 
+![The Today page: tasks, tasks left from earlier days and notes on the left, trackers and gratitude on the right](docs/screenshots/today.jpg)
+
+## Try the demo
+
+Open the journal, go to the login page and choose **Fill it in for me**, or type:
+
+| Email | Password |
+| --- | --- |
+| `demo@example.com` | `demo-2027` |
+
+The demo is a sample journal with invented entries. Change whatever you like: nothing is saved, and reloading the page starts it afresh. In the demo it is always **14 January 2027**, so that there are filled-in days to look back on and plans still to come. A real journal opens on the actual date.
+
 ## A look inside
 
-The people, books and pictures in these screenshots are sample data.
+These screenshots come from the demo, so the people, entries and pictures are sample data.
 
 ### Plan the week
 
 Each of the 53 weeks is a two-page spread, Monday to Sunday, with tasks, important dates and notes for each day, plus a focus, priorities, reminders and a short look back.
 
-![Week 3 open across two pages, with tasks for each day](docs/screenshots/week.jpg)
+![Week 3 open across two pages, with today marked, a birthday and a repeating task](docs/screenshots/week.jpg)
 
 ### Track habits and sleep
 
@@ -44,15 +54,31 @@ Photographs arrange themselves into a scrapbook for each month. You can then mov
 | --- | --- |
 | ![The May cover and calendar](docs/screenshots/month.jpg) | ![Books read, and shows and films watched](docs/screenshots/books-and-films.jpg) |
 | **Gratitude and reflection** | **Vision board, for the whole year** |
-| ![A gratitude journal beside monthly reflection prompts](docs/screenshots/gratitude-and-reflection.jpg) | ![A collage of pictures on the vision board](docs/screenshots/vision-board.jpg) |
+| ![A gratitude journal beside the monthly reflection, which begins with a recap of the month](docs/screenshots/gratitude-and-reflection.jpg) | ![A collage of pictures on the vision board](docs/screenshots/vision-board.jpg) |
 
-There are also monthly and yearly goals, a bucket list, important dates, a letter to your future self, a weekly Sunday Reset checklist, repeating tasks, a Brain Dump, general notes, and a search across all of it.
+There are also monthly and yearly goals, a bucket list, important dates, a letter to your future self, a weekly Sunday Reset checklist, a Brain Dump and general notes.
+
+### Made for every day
+
+- **Start at Today.** Fill in the whole day on one page instead of turning to several. Until 3 in the morning it is still the same day, for late-night writing.
+- **Unfinished tasks are not lost.** Those from the past seven days wait on Today, and any task can be moved to another day.
+- **Repeating tasks** appear by themselves on the weekdays you choose.
+- **Search** everything you have written.
+- **A recap of the month** sits beside the monthly reflection: moods, average sleep, tasks done, habits and photographs, so you need not write from memory.
+- **Leave out what you don't use.** Notes, reminders and reflection questions can be hidden, as habits can.
+
+### Yours to keep
+
+- **Write without internet.** Switch it on for a device of your own, and the journal opens and saves there without a connection, then sends your changes later.
+- **Weekly backups.** Choose a folder once, and Chrome or Edge on a computer saves a full copy there every week the journal is opened. Otherwise the journal reminds you to make one.
+- **Print it.** Turn a month or the whole year into a paper book or a PDF.
+- **Change your password** in the journal itself.
 
 ### On a phone
 
 Small screens show one page at a time, and you swipe to turn it.
 
-![The cover, habit tracker, week and scrapbook on a phone](docs/screenshots/phone.jpg)
+![The cover, Today, habit tracker and week on a phone](docs/screenshots/phone.jpg)
 
 ## Run it on your computer
 
@@ -69,7 +95,17 @@ To look around a journal that already has something in it, use the demo details 
 
 > `npm run db:reset` erases the local journal. Use `npm run db:stop` to simply stop the database.
 
-To put your own copy online with Supabase and Vercel, follow the [deployment guide](docs/08-deployment-guide.md). Use a new, strong password there, not the local one.
+## Put it online
+
+The journal runs on the free plans of [Supabase](https://supabase.com) (database, login and photographs) and [Vercel](https://vercel.com) (the website). In short:
+
+1. Create a Supabase project and apply the database structure with `npx supabase db push`.
+2. Turn off public sign-ups in Supabase, then add yourself as a user with a new, strong password.
+3. Import the repository in Vercel and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+
+The [deployment guide](docs/08-deployment-guide.md) has every step, and explains how to add friends, check the result and make backups. After that, each push to `main` updates the site.
+
+> Never put the Supabase secret or service role key in Vercel or in this repository. The journal does not need it.
 
 ## How it works
 
@@ -83,8 +119,7 @@ To put your own copy online with Supabase and Vercel, follow the [deployment gui
 - **The book is a list of pages.** All twelve months come from the same components, and calendars, weeks and trackers are worked out from the date.
 - **Saving is automatic.** Edits appear at once and are sent to the database in order. If the connection drops, they are kept on your device and sent later, even if the tab was closed.
 - **Entries are private.** Row Level Security limits every table and photograph to the signed-in owner. Whoever runs the database can still read it: entries are not end-to-end encrypted.
-- **You can take your data with you.** The journal exports to JSON, or to a ZIP with photographs, and can be restored from either. In Chrome and Edge on a computer it can save a full copy to a folder every week.
-- **It can become a paper book.** A month or the whole year is laid out for printing, or for saving as a PDF.
+- **You can take your data with you.** The journal exports to JSON, or to a ZIP with photographs, and can be restored from either.
 
 ```text
 src/book         cover, login, page turning, contents
@@ -98,6 +133,8 @@ supabase         database structure and access rules
 tests            unit, database and browser tests
 docs             design and planning documents
 ```
+
+`node scripts/readme-screenshots.mjs` takes the pictures on this page again, while `npm run dev` is running.
 
 ## Tests
 
